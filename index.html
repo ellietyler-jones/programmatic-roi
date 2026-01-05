@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GelatoConnect Programmatic — ROI Calculator</title>
+  <style>
+    :root{
+      --bg:#FAF6EF;
+      --card:#E5DECF;
+      --text:#000;
+      --muted:#333;
+      --brand:#000;
+      --accent:#FFD869;
+      --white:#fff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial;line-height:1.45}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{width:36px;height:36px;border-radius:8px;background:var(--brand);
+      display:inline-flex;align-items:center;justify-content:center;color:var(--white);font-weight:800}
+    h1{font-size:1.35rem;margin:0}
+    .sub{color:var(--muted);font-size:.95rem}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:960px){.grid{grid-template-columns:1.05fr .95fr;}}
+    .card{background:var(--card);border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:16px}
+    .card h2{margin:.1rem 0 .8rem;font-size:1rem}
+    label{display:block;font-weight:600;margin:.5rem 0 .35rem}
+    input[type="number"], select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.12);
+      background:var(--white);color:var(--text);outline:none;font-size:0.98rem}
+    input[type="checkbox"]{transform:scale(1.1);margin-right:8px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:520px){.row{grid-template-columns:1fr}}
+    .small{font-size:.84rem}
+    .muted{color:var(--muted)}
+    .hr{height:1px;background:rgba(0,0,0,.08);margin:12px 0}
+    .ribbon{
+      background:var(--accent);
+      color:#000;
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:10px;
+      font-weight:900;
+      margin-bottom:10px;
+    }
+    .kpis{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+    @media(min-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+    .kpi{
+      background:var(--white);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:14px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .kpi .title{color:var(--muted);font-size:.88rem;margin-bottom:4px}
+    .kpi .value{font-size:1.45rem;font-weight:900;letter-spacing:.2px}
+    .delta{
+      background:var(--accent);
+      color:#000;
+      font-weight:900;
+      border-radius:999px;
+      display:inline-block;
+      padding:3px 8px;
+      font-size:.78rem;
+      margin-top:8px;
+    }
+    .split{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    .chip{flex:1;min-width:130px;background:#FFF7D1;border:1px solid #F2D25E;border-radius:10px;padding:8px 10px;text-align:center;font-weight:900}
+    details{background:rgba(255,255,255,.35);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 12px}
+    summary{cursor:pointer;font-weight:900}
+    .btn{display:inline-block;background:var(--accent);color:#000;border:none;padding:12px 16px;border-radius:12px;font-weight:900;cursor:pointer;text-decoration:none}
+    .btn:active{transform:translateY(1px)}
+    .footer{margin-top:16px;color:var(--muted);font-size:.85rem}
+    .note{font-size:.84rem;color:var(--muted);margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="logo">GC</div>
+      <div>
+        <h1>GelatoConnect Programmatic — ROI Calculator</h1>
+        <div class="sub">Estimate annual savings and payback from automating procurement, workflow and logistics with GelatoConnect.</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card left">
+        <h2>1) Your numbers</h2>
+
+        <div class="row">
+          <div>
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="EUR" selected>€ EUR</option>
+              <option value="USD">$ USD</option>
+              <option value="GBP">£ GBP</option>
+            </select>
+          </div>
+          <div>
+            <label for="edition">Edition</label>
+            <select id="edition">
+              <option value="PRO" selected>Professional</option>
+              <option value="ENT">Enterprise</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="ordersPerMonth">Orders per month</label>
+            <input id="ordersPerMonth" type="number" min="0" step="100" value="10000"/>
+          </div>
+          <div>
+            <label for="aov">Average order value (<span id="symAov">€</span>)</label>
+            <input id="aov" type="number" min="0" step="1" value="25"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="labourHrsWeek">Labour hours / week</label>
+            <input id="labourHrsWeek" type="number" min="0" step="1" value="160"/>
+          </div>
+          <div>
+            <label for="labourCostHr">Fully loaded hourly labour cost (<span id="symLab">€</span>)</label>
+            <input id="labourCostHr" type="number" min="0" step="1" value="25"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="errorRate">Average error / reprint rate (%)</label>
+            <input id="errorRate" type="number" min="0" max="100" step="0.1" value="1.5"/>
+          </div>
+          <div>
+            <label for="shipCost">Average shipping cost per order (<span id="symShip">€</span>)</label>
+            <input id="shipCost" type="number" min="0" step="0.1" value="5"/>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <details>
+          <summary>Advanced assumptions (optional)</summary>
+
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label for="inventoryValue">Inventory value on hand (<span id="symInv">€</span>)</label>
+              <input id="inventoryValue" type="number" min="0" step="1000" value="200000"/>
+            </div>
+            <div>
+              <label for="holdingRate">Inventory holding cost rate (%)</label>
+              <input id="holdingRate" type="number" min="0" max="100" step="1" value="20"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="materialCostPerOrder">Material cost per order (<span id="symMat">€</span>)</label>
+              <input id="materialCostPerOrder" type="number" min="0" step="0.5" value="6.25"/>
+            </div>
+            <div>
+              <label for="wasteRate">Current waste rate (%)</label>
+              <input id="wasteRate" type="number" min="0" max="100" step="1" value="10"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="legacyToolSpend">Annual spend on legacy tools (<span id="symStack">€</span>)</label>
+              <input id="legacyToolSpend" type="number" min="0" step="500" value="24000"/>
+            </div>
+            <div>
+              <label for="includeRevenue">
+                <span style="display:flex;align-items:center;margin-top:6px">
+                  <input id="includeRevenue" type="checkbox"/>
+                  Include minimum revenue upside
+                </span>
+              </label>
+              <div class="note">Shows +1% of annual revenue as conservative upside (off by default).</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="small muted">
+            Default impact assumptions (conservative): Labour -20%; Inventory -20%; Shipping -20%; Materials -10%; Waste -25%; Target error rate 0.35%.
+          </div>
+        </details>
+
+        <div class="hr"></div>
+        <a id="ctaBtn" class="btn" href="#" target="_blank" rel="noopener">Book a personalized ROI discussion</a>
+        <div class="note">Tip: add <code>?cc=GBP&amp;edition=ENT&amp;cta=https://...</code> to preselect currency/edition and set the CTA.</div>
+      </div>
+
+      <div class="card right">
+        <h2>2) Your results</h2>
+
+        <span class="ribbon" id="headlineRibbon">Total annual savings</span>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="title">Total annual savings (gross)</div>
+            <div class="value" id="grossSavings">€0</div>
+            <div class="split">
+              <div class="chip">Payback: <span id="payback">—</span></div>
+              <div class="chip">ROI: <span id="roiPct">—</span></div>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Net annual savings (after subscription)</div>
+            <div class="value" id="netSavings">€0</div>
+            <div class="delta">Subscription: <span id="subscription">€0</span></div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Savings per order</div>
+            <div class="value" id="savingsPerOrder">€0</div>
+            <div class="delta">Based on net savings</div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Annual labour savings</div>
+            <div class="value" id="labourSavings">€0</div>
+            <div class="split">
+              <div class="chip"><span id="hrsSavedYr">0</span> hrs/yr</div>
+              <div class="chip"><span id="fteFreed">0.0</span> FTE</div>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Annual error / reprint savings</div>
+            <div class="value" id="errorSavings">€0</div>
+            <div class="delta">Target error rate: 0.35%</div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Annual shipping savings</div>
+            <div class="value" id="shippingSavings">€0</div>
+            <div class="delta">Conservative default: 20%</div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Inventory impact</div>
+            <div class="value"><span id="cashFreed">€0</span></div>
+            <div class="delta">Holding cost saved: <span id="holdingSaved">€0</span></div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Materials + waste savings</div>
+            <div class="value" id="materialsWasteSavings">€0</div>
+            <div class="delta">Materials (10%) + Waste (25% of waste cost)</div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Tech stack consolidation</div>
+            <div class="value" id="stackSavings">€0</div>
+            <div class="delta">Based on your entered spend</div>
+          </div>
+
+          <div class="kpi">
+            <div class="title">Minimum revenue upside (optional)</div>
+            <div class="value" id="revUpside">€0</div>
+            <div class="delta">Shown only if enabled</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="hr"></div>
+      <div>© GelatoConnect • Programmatic ROI Calculator</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+  const oneDec = n => Math.round(n * 10) / 10;
+
+  // Defaults (conservative)
+  const ASSUME = {
+    labourSavingsRate: 0.20,
+    inventoryReductionRate: 0.20,
+    targetErrorRate: 0.0035,
+    shippingSavingsRate: 0.20,
+    materialSavingsRate: 0.10,
+    wasteReductionRate: 0.25,
+    revenueUpliftRate: 0.01
+  };
+
+  const PRICING = {
+    PRO: { EUR: 55000, USD: 60000, GBP: 48000 },
+    ENT: { EUR:125000, USD:137000, GBP:110000 }
+  };
+
+  // URL params
+  const params = new URLSearchParams(location.search);
+  const cc = (params.get('cc') || '').toUpperCase();
+  const edition = (params.get('edition') || '').toUpperCase();
+  const cta = params.get('cta');
+  if (cc === 'USD' || cc === 'EUR' || cc === 'GBP') $('currency').value = cc;
+  if (edition === 'PRO' || edition === 'ENT') $('edition').value = edition;
+  if (cta) { try { new URL(cta); $('ctaBtn').href = cta; } catch(e){} }
+  if (!$('ctaBtn').href || $('ctaBtn').href === location.href) $('ctaBtn').href = '#';
+
+  function moneyFmtFor(curr){
+    const locale = curr === 'USD' ? 'en-US' : 'en-GB';
+    return new Intl.NumberFormat(locale, { style:'currency', currency: curr, maximumFractionDigits: 0 });
+  }
+  function sym(curr){
+    return curr === 'USD' ? '$' : (curr === 'GBP' ? '£' : '€');
+  }
+  function setSyms(curr){
+    const s = sym(curr);
+    ['symAov','symLab','symShip','symInv','symMat','symStack'].forEach(id => $(id).textContent = s);
+  }
+
+  // Auto-set default material cost per order to 25% of AOV if user hasn't edited it
+  let matTouched = false;
+  $('materialCostPerOrder').addEventListener('input', () => { matTouched = true; });
+
+  const fields = [
+    "currency","edition","ordersPerMonth","aov","labourHrsWeek","labourCostHr","errorRate","shipCost",
+    "inventoryValue","holdingRate","materialCostPerOrder","wasteRate","legacyToolSpend","includeRevenue"
+  ];
+  fields.forEach(id => $(id).addEventListener('input', update));
+
+  function safeNum(v){ return (isFinite(v) && v>=0) ? v : 0; }
+
+  function update(){
+    const curr = $('currency').value;
+    const ed = $('edition').value;
+    const money0 = moneyFmtFor(curr);
+    setSyms(curr);
+
+    const ordersPerMonth = safeNum(+$('ordersPerMonth').value);
+    const aov = safeNum(+$('aov').value);
+    const labourHrsWeek = safeNum(+$('labourHrsWeek').value);
+    const labourCostHr = safeNum(+$('labourCostHr').value);
+    const errorRatePct = clamp(safeNum(+$('errorRate').value), 0, 100) / 100;
+    const shipCost = safeNum(+$('shipCost').value);
+
+    const invValue = safeNum(+$('inventoryValue').value);
+    const holdingRate = clamp(safeNum(+$('holdingRate').value), 0, 100) / 100;
+    const wasteRate = clamp(safeNum(+$('wasteRate').value), 0, 100) / 100;
+    const legacyToolSpend = safeNum(+$('legacyToolSpend').value);
+    const includeRevenue = $('includeRevenue').checked;
+
+    if (!matTouched){
+      $('materialCostPerOrder').value = (aov * 0.25).toFixed(2);
+    }
+    const materialCostPerOrder = safeNum(+$('materialCostPerOrder').value);
+
+    const annualOrders = ordersPerMonth * 12;
+    const annualRevenue = annualOrders * aov;
+
+    // Subscription
+    const subscription = (PRICING[ed] && PRICING[ed][curr]) ? PRICING[ed][curr] : 0;
+
+    // Labour savings
+    const annualLabourCost = labourHrsWeek * labourCostHr * 52;
+    const labourSavings = annualLabourCost * ASSUME.labourSavingsRate;
+    const hrsSavedYr = labourHrsWeek * ASSUME.labourSavingsRate * 52;
+    const fteFreed = hrsSavedYr / 2080;
+
+    // Inventory
+    const cashFreed = invValue * ASSUME.inventoryReductionRate;
+    const holdingSaved = cashFreed * holdingRate;
+
+    // Shipping
+    const annualShipCost = shipCost * annualOrders;
+    const shippingSavings = annualShipCost * ASSUME.shippingSavingsRate;
+
+    // Materials + waste
+    const annualMaterialCost = materialCostPerOrder * annualOrders;
+    const materialSavings = annualMaterialCost * ASSUME.materialSavingsRate;
+    const annualWasteCost = annualMaterialCost * wasteRate;
+    const wasteSavings = annualWasteCost * ASSUME.wasteReductionRate;
+
+    // Errors
+    const diffErr = Math.max(0, errorRatePct - ASSUME.targetErrorRate);
+    const errorsAvoided = diffErr * annualOrders;
+    // Conservative cost per error proxy
+    const costPerError = shipCost + materialCostPerOrder + (0.25 * labourCostHr);
+    const errorSavings = errorsAvoided * costPerError;
+
+    // Stack
+    const stackSavings = legacyToolSpend;
+
+    // Optional revenue upside
+    const revUpside = includeRevenue ? (annualRevenue * ASSUME.revenueUpliftRate) : 0;
+
+    const grossSavings = labourSavings + holdingSaved + shippingSavings + materialSavings + wasteSavings + errorSavings + stackSavings + revUpside;
+    const netSavings = grossSavings - subscription;
+
+    const savingsPerOrder = annualOrders > 0 ? (netSavings / annualOrders) : 0;
+
+    const roiPct = subscription > 0 ? ((netSavings / subscription) * 100) : 0;
+    const paybackMonths = grossSavings > 0 ? (subscription / (grossSavings/12)) : 0;
+
+    // Render
+    $('subscription').textContent = money0.format(subscription);
+    $('grossSavings').textContent = money0.format(grossSavings);
+    $('netSavings').textContent = money0.format(netSavings);
+    $('savingsPerOrder').textContent = (annualOrders > 0 ? new Intl.NumberFormat(curr==='USD'?'en-US':'en-GB',{style:'currency',currency:curr,maximumFractionDigits:2}).format(savingsPerOrder) : money0.format(0));
+
+    $('labourSavings').textContent = money0.format(labourSavings);
+    $('hrsSavedYr').textContent = new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(hrsSavedYr);
+    $('fteFreed').textContent = oneDec(fteFreed);
+
+    $('errorSavings').textContent = money0.format(errorSavings);
+    $('shippingSavings').textContent = money0.format(shippingSavings);
+
+    $('cashFreed').textContent = money0.format(cashFreed);
+    $('holdingSaved').textContent = money0.format(holdingSaved);
+
+    $('materialsWasteSavings').textContent = money0.format(materialSavings + wasteSavings);
+    $('stackSavings').textContent = money0.format(stackSavings);
+    $('revUpside').textContent = includeRevenue ? money0.format(revUpside) : money0.format(0);
+
+    $('roiPct').textContent = (subscription > 0 ? (Math.round(roiPct) + "%") : "—");
+    $('payback').textContent = (grossSavings > 0 ? (oneDec(paybackMonths) + " months") : "—");
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,436 +1,1135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>GelatoConnect Programmatic — ROI Calculator</title>
-  <style>
-    :root{
-      --bg:#FAF6EF;
-      --card:#E5DECF;
-      --text:#000;
-      --muted:#333;
-      --brand:#000;
-      --accent:#FFD869;
-      --white:#fff;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);
-      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial;line-height:1.45}
-    .wrap{max-width:1100px;margin:0 auto;padding:24px}
-    .header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
-    .logo{width:36px;height:36px;border-radius:8px;background:var(--brand);
-      display:inline-flex;align-items:center;justify-content:center;color:var(--white);font-weight:800}
-    h1{font-size:1.35rem;margin:0}
-    .sub{color:var(--muted);font-size:.95rem}
-    .grid{display:grid;grid-template-columns:1fr;gap:16px}
-    @media(min-width:960px){.grid{grid-template-columns:1.05fr .95fr;}}
-    .card{background:var(--card);border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:16px}
-    .card h2{margin:.1rem 0 .8rem;font-size:1rem}
-    label{display:block;font-weight:600;margin:.5rem 0 .35rem}
-    input[type="number"], select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.12);
-      background:var(--white);color:var(--text);outline:none;font-size:0.98rem}
-    input[type="checkbox"]{transform:scale(1.1);margin-right:8px}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    @media(max-width:520px){.row{grid-template-columns:1fr}}
-    .small{font-size:.84rem}
-    .muted{color:var(--muted)}
-    .hr{height:1px;background:rgba(0,0,0,.08);margin:12px 0}
-    .ribbon{
-      background:var(--accent);
-      color:#000;
-      display:inline-block;
-      padding:6px 10px;
-      border-radius:10px;
-      font-weight:900;
-      margin-bottom:10px;
-    }
-    .kpis{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
-    @media(min-width:760px){.kpis{grid-template-columns:1fr 1fr}}
-    .kpi{
-      background:var(--white);
-      border:1px solid rgba(0,0,0,.08);
-      border-radius:14px;
-      padding:14px;
-      position:relative;
-      overflow:hidden;
-    }
-    .kpi .title{color:var(--muted);font-size:.88rem;margin-bottom:4px}
-    .kpi .value{font-size:1.45rem;font-weight:900;letter-spacing:.2px}
-    .delta{
-      background:var(--accent);
-      color:#000;
-      font-weight:900;
-      border-radius:999px;
-      display:inline-block;
-      padding:3px 8px;
-      font-size:.78rem;
-      margin-top:8px;
-    }
-    .split{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-    .chip{flex:1;min-width:130px;background:#FFF7D1;border:1px solid #F2D25E;border-radius:10px;padding:8px 10px;text-align:center;font-weight:900}
-    details{background:rgba(255,255,255,.35);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 12px}
-    summary{cursor:pointer;font-weight:900}
-    .btn{display:inline-block;background:var(--accent);color:#000;border:none;padding:12px 16px;border-radius:12px;font-weight:900;cursor:pointer;text-decoration:none}
-    .btn:active{transform:translateY(1px)}
-    .footer{margin-top:16px;color:var(--muted);font-size:.85rem}
-    .note{font-size:.84rem;color:var(--muted);margin-top:8px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GelatoConnect Programmatic — ROI Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sunbeam: #FFD869;
+    --sky: #82BAD6;
+    --rise: #FFA05E;
+    --raspberry: #FF788F;
+    --sunrise-start: #FD94A6;
+    --sunrise-end: #FFA05E;
+    --sunset-start: #D4AFD4;
+    --sunset-end: #82BAD6;
+    --dawn-start: #FFDE82;
+    --dawn-end: #FFA05E;
+    --atmosphere-start: #FFA05E;
+    --atmosphere-end: #D4AFD4;
+    --text-primary: #1a1a2e;
+    --text-secondary: #555568;
+    --text-muted: #8888a0;
+    --bg-white: #ffffff;
+    --bg-light: #fafafa;
+    --bg-card: #ffffff;
+    --border: #e8e8f0;
+    --border-light: #f0f0f6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(26,26,46,0.04);
+    --shadow-md: 0 4px 16px rgba(26,26,46,0.06);
+    --shadow-lg: 0 8px 32px rgba(26,26,46,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', 'Proxima Nova', -apple-system, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .calculator-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  /* Header */
+  .calc-header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .calc-header::before {
+    content: '';
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, var(--dawn-start) 0%, var(--dawn-end) 50%, transparent 100%);
+    opacity: 0.08;
+    border-radius: 0 0 50% 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .calc-header > * { position: relative; z-index: 1; }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--text-primary);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-badge span { color: var(--sunbeam); }
+
+  .calc-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+  }
+
+  .calc-header p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Top controls row */
+  .top-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  .control-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 8px 6px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .control-pill select {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-light);
+    border: none;
+    border-radius: 100px;
+    padding: 6px 12px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Main layout */
+  .calc-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    .calc-body { grid-template-columns: 1fr; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  /* Input group */
+  .input-group {
+    margin-bottom: 22px;
+  }
+
+  .input-group:last-child { margin-bottom: 0; }
+
+  .input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .input-group .hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within { border-color: var(--rise); }
+
+  .input-prefix, .input-suffix {
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .input-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding: 10px 12px;
+    outline: none;
+    min-width: 0;
+  }
+
+  .input-row input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+  /* Slider section */
+  .slider-section {
+    grid-column: 1 / -1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .slider-header .card-title { margin-bottom: 0; }
+
+  .slider-value-badge {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 100px;
+    background: linear-gradient(135deg, var(--dawn-start), var(--dawn-end));
+    color: var(--text-primary);
+  }
+
+  .slider-track-container { padding: 0 2px; }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .slider-labels span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--sky), var(--sunbeam), var(--rise), var(--raspberry));
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--rise);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--rise);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    cursor: pointer;
+  }
+
+  .slider-description {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    min-height: 40px;
+  }
+
+  /* Advanced toggle */
+  .advanced-toggle {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+
+  .advanced-toggle:hover { color: var(--text-primary); }
+
+  .advanced-toggle .chevron {
+    display: inline-block;
+    transition: transform 0.25s;
+    font-size: 12px;
+  }
+
+  .advanced-toggle.open .chevron { transform: rotate(90deg); }
+
+  .advanced-section {
+    grid-column: 1 / -1;
+    display: none;
+  }
+
+  .advanced-section.show { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  @media (max-width: 800px) {
+    .advanced-section.show { grid-template-columns: 1fr; }
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.25s;
+  }
+
+  .toggle-switch input:checked + .toggle-slider { background: var(--rise); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+  .toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Results panel */
+  .results-panel {
+    grid-column: 1 / -1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--dawn-start) 0%, var(--dawn-end) 100%);
+    opacity: 0.06;
+    border-radius: var(--radius);
+    pointer-events: none;
+  }
+
+  .results-placeholder {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .results-hero {
+    text-align: center;
+    padding: 8px 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .results-hero .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .big-number {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .big-number.negative { color: var(--raspberry); }
+
+  .results-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .results-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 0 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 600px) {
+    .results-tiles { grid-template-columns: 1fr; }
+  }
+
+  .tile {
+    background: white;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .tile .tile-label {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .tile .tile-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .tile .tile-value.negative { color: var(--raspberry); }
+
+  /* Breakdown */
+  .breakdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--rise);
+    padding: 12px;
+    border-top: 1px solid var(--border-light);
+    position: relative;
+    z-index: 1;
+  }
+
+  .breakdown-toggle:hover { color: var(--text-primary); }
+  .breakdown-toggle .chevron { display: inline-block; transition: transform 0.25s; font-size: 10px; }
+  .breakdown-toggle.open .chevron { transform: rotate(180deg); }
+
+  .breakdown-panel {
+    display: none;
+    padding: 0 4px 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .breakdown-panel.show { display: block; }
+
+  .breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 4px;
+  }
+
+  .breakdown-item:nth-child(odd) { background: rgba(255,216,105,0.06); }
+
+  .breakdown-item .bi-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .breakdown-item .bi-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .breakdown-item .bi-detail {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .breakdown-item .bi-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .breakdown-item .bi-proof {
+    font-size: 11px;
+    color: var(--sky);
+    margin-top: 2px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+  }
+
+  .breakdown-item a.bi-proof { text-decoration: underline; text-decoration-style: dotted; }
+
+  .breakdown-item .bi-proof:hover { color: var(--text-primary); }
+
+  /* Proof tooltip */
+  .proof-tooltip {
+    position: fixed;
+    background: var(--text-primary);
+    color: white;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 320px;
+    z-index: 1000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .proof-tooltip.visible { opacity: 1; }
+  .proof-tooltip .pt-quote { font-style: italic; margin-bottom: 6px; }
+  .proof-tooltip .pt-customer { font-weight: 600; color: var(--sunbeam); }
+
+  /* CTA */
+  .cta-section {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 8px 0 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--text-primary);
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(26,26,46,0.15); }
+  .cta-btn:active { transform: translateY(0); }
+
+  .cta-btn .arrow { font-size: 18px; transition: transform 0.2s; }
+  .cta-btn:hover .arrow { transform: translateX(3px); }
+
+  /* Assumption note */
+  .assumption-note {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 0 0;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.4s ease-out both;
+  }
+
+  .card, .slider-section, .results-panel {
+    animation: fadeInUp 0.4s ease-out both;
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
-      <div class="logo">GC</div>
-      <div>
-        <h1>GelatoConnect Programmatic — ROI Calculator</h1>
-        <div class="sub">Estimate annual savings and payback from automating procurement, workflow and logistics with GelatoConnect.</div>
-      </div>
+
+<div class="calculator-wrapper">
+  <!-- Header -->
+  <div class="calc-header">
+    <div class="logo-badge"><span>GelatoConnect</span> Programmatic</div>
+    <h1>ROI Calculator</h1>
+    <p>Model the financial impact of GelatoConnect Programmatic on your print business. Answer a few quick questions to see your projected savings.</p>
+  </div>
+
+  <!-- Top controls -->
+  <div class="top-controls">
+    <div class="control-pill">
+      Currency
+      <select id="currencySelect" onchange="onCurrencyChange()">
+        <option value="EUR">EUR (€)</option>
+        <option value="USD">USD ($)</option>
+        <option value="GBP">GBP (£)</option>
+      </select>
     </div>
-
-    <div class="grid">
-      <div class="card left">
-        <h2>1) Your numbers</h2>
-
-        <div class="row">
-          <div>
-            <label for="currency">Currency</label>
-            <select id="currency">
-              <option value="EUR" selected>€ EUR</option>
-              <option value="USD">$ USD</option>
-              <option value="GBP">£ GBP</option>
-            </select>
-          </div>
-          <div>
-            <label for="edition">Edition</label>
-            <select id="edition">
-              <option value="PRO" selected>Professional</option>
-              <option value="ENT">Enterprise</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="ordersPerMonth">Orders per month</label>
-            <input id="ordersPerMonth" type="number" min="0" step="100" value="10000"/>
-          </div>
-          <div>
-            <label for="aov">Average order value (<span id="symAov">€</span>)</label>
-            <input id="aov" type="number" min="0" step="1" value="25"/>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="labourHrsWeek">Labour hours / week</label>
-            <input id="labourHrsWeek" type="number" min="0" step="1" value="160"/>
-          </div>
-          <div>
-            <label for="labourCostHr">Fully loaded hourly labour cost (<span id="symLab">€</span>)</label>
-            <input id="labourCostHr" type="number" min="0" step="1" value="25"/>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="errorRate">Average error / reprint rate (%)</label>
-            <input id="errorRate" type="number" min="0" max="100" step="0.1" value="1.5"/>
-          </div>
-          <div>
-            <label for="shipCost">Average shipping cost per order (<span id="symShip">€</span>)</label>
-            <input id="shipCost" type="number" min="0" step="0.1" value="5"/>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-
-        <details>
-          <summary>Advanced assumptions (optional)</summary>
-
-          <div class="row" style="margin-top:10px">
-            <div>
-              <label for="inventoryValue">Inventory value on hand (<span id="symInv">€</span>)</label>
-              <input id="inventoryValue" type="number" min="0" step="1000" value="200000"/>
-            </div>
-            <div>
-              <label for="holdingRate">Inventory holding cost rate (%)</label>
-              <input id="holdingRate" type="number" min="0" max="100" step="1" value="20"/>
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label for="materialCostPerOrder">Material cost per order (<span id="symMat">€</span>)</label>
-              <input id="materialCostPerOrder" type="number" min="0" step="0.5" value="6.25"/>
-            </div>
-            <div>
-              <label for="wasteRate">Current waste rate (%)</label>
-              <input id="wasteRate" type="number" min="0" max="100" step="1" value="10"/>
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label for="legacyToolSpend">Annual spend on legacy tools (<span id="symStack">€</span>)</label>
-              <input id="legacyToolSpend" type="number" min="0" step="500" value="24000"/>
-            </div>
-            <div>
-              <label for="includeRevenue">
-                <span style="display:flex;align-items:center;margin-top:6px">
-                  <input id="includeRevenue" type="checkbox"/>
-                  Include minimum revenue upside
-                </span>
-              </label>
-              <div class="note">Shows +1% of annual revenue as conservative upside (off by default).</div>
-            </div>
-          </div>
-
-          <div class="hr"></div>
-          <div class="small muted">
-            Default impact assumptions (conservative): Labour -20%; Inventory -20%; Shipping -20%; Materials -10%; Waste -25%; Target error rate 0.35%.
-          </div>
-        </details>
-
-        <div class="hr"></div>
-        <a id="ctaBtn" class="btn" href="#" target="_blank" rel="noopener">Book a personalized ROI discussion</a>
-        <div class="note">Tip: add <code>?cc=GBP&amp;edition=ENT&amp;cta=https://...</code> to preselect currency/edition and set the CTA.</div>
-      </div>
-
-      <div class="card right">
-        <h2>2) Your results</h2>
-
-        <span class="ribbon" id="headlineRibbon">Total annual savings</span>
-
-        <div class="kpis">
-          <div class="kpi">
-            <div class="title">Total annual savings (gross)</div>
-            <div class="value" id="grossSavings">€0</div>
-            <div class="split">
-              <div class="chip">Payback: <span id="payback">—</span></div>
-              <div class="chip">ROI: <span id="roiPct">—</span></div>
-            </div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Net annual savings (after subscription)</div>
-            <div class="value" id="netSavings">€0</div>
-            <div class="delta">Subscription: <span id="subscription">€0</span></div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Savings per order</div>
-            <div class="value" id="savingsPerOrder">€0</div>
-            <div class="delta">Based on net savings</div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Annual labour savings</div>
-            <div class="value" id="labourSavings">€0</div>
-            <div class="split">
-              <div class="chip"><span id="hrsSavedYr">0</span> hrs/yr</div>
-              <div class="chip"><span id="fteFreed">0.0</span> FTE</div>
-            </div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Annual error / reprint savings</div>
-            <div class="value" id="errorSavings">€0</div>
-            <div class="delta">Target error rate: 0.35%</div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Annual shipping savings</div>
-            <div class="value" id="shippingSavings">€0</div>
-            <div class="delta">Conservative default: 20%</div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Inventory impact</div>
-            <div class="value"><span id="cashFreed">€0</span></div>
-            <div class="delta">Holding cost saved: <span id="holdingSaved">€0</span></div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Materials + waste savings</div>
-            <div class="value" id="materialsWasteSavings">€0</div>
-            <div class="delta">Materials (10%) + Waste (25% of waste cost)</div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Tech stack consolidation</div>
-            <div class="value" id="stackSavings">€0</div>
-            <div class="delta">Based on your entered spend</div>
-          </div>
-
-          <div class="kpi">
-            <div class="title">Minimum revenue upside (optional)</div>
-            <div class="value" id="revUpside">€0</div>
-            <div class="delta">Shown only if enabled</div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <div class="footer">
-      <div class="hr"></div>
-      <div>© GelatoConnect • Programmatic ROI Calculator</div>
+    <div class="control-pill">
+      Edition
+      <select id="editionSelect" onchange="onEditionChange()">
+        <option value="professional">Professional</option>
+        <option value="enterprise">Enterprise</option>
+      </select>
     </div>
   </div>
 
+  <!-- Calculator body -->
+  <div class="calc-body">
+
+    <!-- Left column: revenue, material, shipping -->
+    <div class="card" style="animation-delay:0.05s">
+      <div class="card-title">Your business</div>
+
+      <div class="input-group">
+        <label>What is your total annual revenue?</label>
+        <div class="input-row">
+          <span class="input-prefix" id="prefixRevenue">€</span>
+          <input type="text" id="inputRevenue" placeholder="e.g. 5,000,000" oninput="handleInput(this)" data-analytics="revenue">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>What percentage of revenue goes to raw materials &amp; production?</label>
+        <div class="hint">Industry average: ~25%</div>
+        <div class="input-row">
+          <input type="text" id="inputMaterialPct" placeholder="25" value="25" oninput="handleInput(this)" data-analytics="material_pct">
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>What percentage of revenue goes to shipping &amp; fulfillment?</label>
+        <div class="hint">Industry average: ~8%</div>
+        <div class="input-row">
+          <input type="text" id="inputShippingPct" placeholder="8" value="8" oninput="handleInput(this)" data-analytics="shipping_pct">
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: labor, inventory -->
+    <div class="card" style="animation-delay:0.1s">
+      <div class="card-title">Operations</div>
+
+      <div class="input-group">
+        <label>How much do you spend each year on operational staff?</label>
+        <div class="input-row">
+          <span class="input-prefix" id="prefixLabor">€</span>
+          <input type="text" id="inputLabor" placeholder="e.g. 500,000" oninput="handleInput(this)" data-analytics="labor">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>How much cash do you have tied up in excess inventory right now?</label>
+        <div class="hint">If you're not sure, that's the point — most PSPs underestimate this.</div>
+        <div class="input-row">
+          <span class="input-prefix" id="prefixInventory">€</span>
+          <input type="text" id="inputInventory" placeholder="e.g. 200,000" oninput="handleInput(this)" data-analytics="inventory">
+        </div>
+      </div>
+    </div>
+
+    <!-- Credibility slider -->
+    <div class="slider-section" style="animation-delay:0.15s">
+      <div class="slider-header">
+        <div class="card-title">Assumption level</div>
+        <div class="slider-value-badge" id="sliderBadge">Conservative</div>
+      </div>
+      <div class="slider-track-container">
+        <div class="slider-labels">
+          <span>Conservative</span>
+          <span>Moderate</span>
+          <span>Optimistic</span>
+          <span>Best Case</span>
+        </div>
+        <input type="range" id="credibilitySlider" min="0" max="3" step="1" value="0" oninput="onSliderChange()">
+      </div>
+      <div class="slider-description" id="sliderDescription">Below-average customer results. Designed to disarm skeptics — still positive ROI for most PSPs.</div>
+    </div>
+
+    <!-- Advanced toggle -->
+    <button class="advanced-toggle" id="advancedToggle" onclick="toggleAdvanced()">
+      <span class="chevron">▶</span> Advanced assumptions
+    </button>
+
+    <!-- Advanced section -->
+    <div class="advanced-section" id="advancedSection">
+      <div class="card">
+        <div class="input-group">
+          <div class="toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleStack" onchange="calculate()">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">Include tech stack consolidation</span>
+          </div>
+          <label>Annual spend on workflow, procurement, or shipping software</label>
+          <div class="input-row">
+            <span class="input-prefix" id="prefixStack">€</span>
+            <input type="text" id="inputStack" placeholder="e.g. 50,000" oninput="handleInput(this)" data-analytics="stack">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="input-group">
+          <div class="toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleGrowth" onchange="calculate()">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">Include conservative growth upside</span>
+          </div>
+          <div class="hint">Estimates minimum revenue uplift from automation-unlocked capacity.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results panel -->
+    <div class="card results-panel" id="resultsPanel" style="animation-delay:0.2s">
+      <div id="resultsContent">
+        <div class="results-placeholder">Enter your annual revenue to see projected savings.</div>
+      </div>
+    </div>
+
+    <!-- Assumption note -->
+    <div class="assumption-note" id="assumptionNote" style="display:none">
+      Calculated using <strong id="assumptionLevel">Conservative</strong> assumptions. Based on documented GelatoConnect customer outcomes.
+    </div>
+
+  </div>
+</div>
+
+<!-- Proof tooltip -->
+<div class="proof-tooltip" id="proofTooltip">
+  <div class="pt-quote" id="ptQuote"></div>
+  <div class="pt-customer" id="ptCustomer"></div>
+</div>
+
 <script>
-(function(){
-  const $ = id => document.getElementById(id);
-  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-  const oneDec = n => Math.round(n * 10) / 10;
+// ───── CONFIG ─────
+const EDITIONS = {
+  professional: { EUR: 55000, USD: 60000, GBP: 48000 },
+  enterprise:   { EUR: 125000, USD: 137000, GBP: 108000 }
+};
 
-  // Defaults (conservative)
-  const ASSUME = {
-    labourSavingsRate: 0.20,
-    inventoryReductionRate: 0.20,
-    targetErrorRate: 0.0035,
-    shippingSavingsRate: 0.20,
-    materialSavingsRate: 0.10,
-    wasteReductionRate: 0.25,
-    revenueUpliftRate: 0.01
-  };
+const CURRENCY_SYMBOLS = { EUR: '€', USD: '$', GBP: '£' };
 
-  const PRICING = {
-    PRO: { EUR: 55000, USD: 60000, GBP: 48000 },
-    ENT: { EUR:125000, USD:137000, GBP:110000 }
-  };
+const SLIDER_LEVELS = ['Conservative', 'Moderate', 'Optimistic', 'Best Case'];
+const SLIDER_DESCRIPTIONS = [
+  'Below-average customer results. Designed to disarm skeptics — still positive ROI for most PSPs.',
+  'Average results across the GelatoConnect customer base.',
+  'Upper-range customer results. Represents strong adoption outcomes.',
+  'Top performer proof points. Each shown with a customer story for credibility.'
+];
 
-  // URL params
-  const params = new URLSearchParams(location.search);
-  const cc = (params.get('cc') || '').toUpperCase();
-  const edition = (params.get('edition') || '').toUpperCase();
-  const cta = params.get('cta');
-  if (cc === 'USD' || cc === 'EUR' || cc === 'GBP') $('currency').value = cc;
-  if (edition === 'PRO' || edition === 'ENT') $('edition').value = edition;
-  if (cta) { try { new URL(cta); $('ctaBtn').href = cta; } catch(e){} }
-  if (!$('ctaBtn').href || $('ctaBtn').href === location.href) $('ctaBtn').href = '#';
+const RATES = {
+  labor:     [0.05, 0.20, 0.35, 0.50],
+  inventory: [0.05, 0.20, 0.30, 0.40],
+  shipping:  [0.05, 0.20, 0.35, 0.50],
+  material:  [0.05, 0.10, 0.20, 0.30],
+  revenue:   [0.01, 0.02, 0.05, 0.10],
+  stack:     [0.25, 0.75, 0.90, 1.00]
+};
 
-  function moneyFmtFor(curr){
-    const locale = curr === 'USD' ? 'en-US' : 'en-GB';
-    return new Intl.NumberFormat(locale, { style:'currency', currency: curr, maximumFractionDigits: 0 });
+const PROOF_POINTS = {
+  labor: [
+    { quote: '"We can reduce staffing by at least 50% for this activity in the back end."', company: 'Inkee', name: 'Vincenzo Cirimele', title: 'CEO', customer: 'Vincenzo Cirimele, CEO, Inkee (Italy)' },
+    { quote: '"It could take a day to do a full stock take. Now it\'s just a rolling process — freed up a person a full day\'s work every week."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
+    { quote: '"We can reduce staffing by at least 50% and increase our reply rate to clients by at least 100%."', company: 'Inkee', name: 'Vincenzo Cirimele', title: 'CEO', customer: 'Vincenzo Cirimele, CEO, Inkee (Italy)' },
+    { quote: 'Staff reduced from 17 to 3 people. Listing creation dropped from 1–2 hours to 5–10 minutes.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' }
+  ],
+  shipping: [
+    { quote: 'Saves 5–10% on shipping in Canada and approximately 5% in the US.', company: 'T-Shirt Gang', name: 'Gus Koniaris', title: 'Partner', customer: 'Gus Koniaris, Partner, T-Shirt Gang (Canada)' },
+    { quote: '"Savings for average ground parcels are easily 40% cheaper than carrier accounts built over 25 years."', company: 'Xpress', name: 'Joe Wright', title: 'Director of Operations', customer: 'Joe Wright, Director of Operations, Xpress (USA)' },
+    { quote: '"With GelatoConnect Logistics, we actually now pay 50% of what we did before."', company: 'Ink n Art', name: 'Jesper Hammarstrand', title: 'CEO', customer: 'Jesper Hammarstrand, CEO, Ink n Art (Sweden)' },
+    { quote: '"With GelatoConnect Logistics, we actually now pay 50% of what we did before."', company: 'Ink n Art', name: 'Jesper Hammarstrand', title: 'CEO', customer: 'Jesper Hammarstrand, CEO, Ink n Art (Sweden)' }
+  ],
+  material: [
+    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
+    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
+    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
+    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' }
+  ],
+  inventory: [
+    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
+    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
+    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
+    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' }
+  ],
+  revenue: [
+    { quote: '"Started with one DTG printer… Within two weeks, ordered a second."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' },
+    { quote: '"Started with one DTG printer… Within two weeks, ordered a second."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' },
+    { quote: '"Shipping a hundred a day, now to a thousand a day, with ease." Onboarded nearly $1M in new business.', company: 'Xpress', name: 'Joe Wright', title: 'Director of Operations', customer: 'Joe Wright, Director of Operations, Xpress (USA)' },
+    { quote: '"We produced 20,000 orders in the first month."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' }
+  ],
+  stack: [
+    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
+    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
+    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
+    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' }
+  ]
+};
+
+// ───── STATE ─────
+let currency = 'EUR';
+let edition = 'professional';
+let sliderPos = 0;
+
+// ───── URL PARAMS ─────
+(function initFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('cc') && ['EUR','USD','GBP'].includes(params.get('cc').toUpperCase())) {
+    currency = params.get('cc').toUpperCase();
+    document.getElementById('currencySelect').value = currency;
   }
-  function sym(curr){
-    return curr === 'USD' ? '$' : (curr === 'GBP' ? '£' : '€');
+  if (params.get('edition') && ['professional','enterprise'].includes(params.get('edition'))) {
+    edition = params.get('edition');
+    document.getElementById('editionSelect').value = edition;
   }
-  function setSyms(curr){
-    const s = sym(curr);
-    ['symAov','symLab','symShip','symInv','symMat','symStack'].forEach(id => $(id).textContent = s);
-  }
-
-  // Auto-set default material cost per order to 25% of AOV if user hasn't edited it
-  let matTouched = false;
-  $('materialCostPerOrder').addEventListener('input', () => { matTouched = true; });
-
-  const fields = [
-    "currency","edition","ordersPerMonth","aov","labourHrsWeek","labourCostHr","errorRate","shipCost",
-    "inventoryValue","holdingRate","materialCostPerOrder","wasteRate","legacyToolSpend","includeRevenue"
-  ];
-  fields.forEach(id => $(id).addEventListener('input', update));
-
-  function safeNum(v){ return (isFinite(v) && v>=0) ? v : 0; }
-
-  function update(){
-    const curr = $('currency').value;
-    const ed = $('edition').value;
-    const money0 = moneyFmtFor(curr);
-    setSyms(curr);
-
-    const ordersPerMonth = safeNum(+$('ordersPerMonth').value);
-    const aov = safeNum(+$('aov').value);
-    const labourHrsWeek = safeNum(+$('labourHrsWeek').value);
-    const labourCostHr = safeNum(+$('labourCostHr').value);
-    const errorRatePct = clamp(safeNum(+$('errorRate').value), 0, 100) / 100;
-    const shipCost = safeNum(+$('shipCost').value);
-
-    const invValue = safeNum(+$('inventoryValue').value);
-    const holdingRate = clamp(safeNum(+$('holdingRate').value), 0, 100) / 100;
-    const wasteRate = clamp(safeNum(+$('wasteRate').value), 0, 100) / 100;
-    const legacyToolSpend = safeNum(+$('legacyToolSpend').value);
-    const includeRevenue = $('includeRevenue').checked;
-
-    if (!matTouched){
-      $('materialCostPerOrder').value = (aov * 0.25).toFixed(2);
-    }
-    const materialCostPerOrder = safeNum(+$('materialCostPerOrder').value);
-
-    const annualOrders = ordersPerMonth * 12;
-    const annualRevenue = annualOrders * aov;
-
-    // Subscription
-    const subscription = (PRICING[ed] && PRICING[ed][curr]) ? PRICING[ed][curr] : 0;
-
-    // Labour savings
-    const annualLabourCost = labourHrsWeek * labourCostHr * 52;
-    const labourSavings = annualLabourCost * ASSUME.labourSavingsRate;
-    const hrsSavedYr = labourHrsWeek * ASSUME.labourSavingsRate * 52;
-    const fteFreed = hrsSavedYr / 2080;
-
-    // Inventory
-    const cashFreed = invValue * ASSUME.inventoryReductionRate;
-    const holdingSaved = cashFreed * holdingRate;
-
-    // Shipping
-    const annualShipCost = shipCost * annualOrders;
-    const shippingSavings = annualShipCost * ASSUME.shippingSavingsRate;
-
-    // Materials + waste
-    const annualMaterialCost = materialCostPerOrder * annualOrders;
-    const materialSavings = annualMaterialCost * ASSUME.materialSavingsRate;
-    const annualWasteCost = annualMaterialCost * wasteRate;
-    const wasteSavings = annualWasteCost * ASSUME.wasteReductionRate;
-
-    // Errors
-    const diffErr = Math.max(0, errorRatePct - ASSUME.targetErrorRate);
-    const errorsAvoided = diffErr * annualOrders;
-    // Conservative cost per error proxy
-    const costPerError = shipCost + materialCostPerOrder + (0.25 * labourCostHr);
-    const errorSavings = errorsAvoided * costPerError;
-
-    // Stack
-    const stackSavings = legacyToolSpend;
-
-    // Optional revenue upside
-    const revUpside = includeRevenue ? (annualRevenue * ASSUME.revenueUpliftRate) : 0;
-
-    const grossSavings = labourSavings + holdingSaved + shippingSavings + materialSavings + wasteSavings + errorSavings + stackSavings + revUpside;
-    const netSavings = grossSavings - subscription;
-
-    const savingsPerOrder = annualOrders > 0 ? (netSavings / annualOrders) : 0;
-
-    const roiPct = subscription > 0 ? ((netSavings / subscription) * 100) : 0;
-    const paybackMonths = grossSavings > 0 ? (subscription / (grossSavings/12)) : 0;
-
-    // Render
-    $('subscription').textContent = money0.format(subscription);
-    $('grossSavings').textContent = money0.format(grossSavings);
-    $('netSavings').textContent = money0.format(netSavings);
-    $('savingsPerOrder').textContent = (annualOrders > 0 ? new Intl.NumberFormat(curr==='USD'?'en-US':'en-GB',{style:'currency',currency:curr,maximumFractionDigits:2}).format(savingsPerOrder) : money0.format(0));
-
-    $('labourSavings').textContent = money0.format(labourSavings);
-    $('hrsSavedYr').textContent = new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(hrsSavedYr);
-    $('fteFreed').textContent = oneDec(fteFreed);
-
-    $('errorSavings').textContent = money0.format(errorSavings);
-    $('shippingSavings').textContent = money0.format(shippingSavings);
-
-    $('cashFreed').textContent = money0.format(cashFreed);
-    $('holdingSaved').textContent = money0.format(holdingSaved);
-
-    $('materialsWasteSavings').textContent = money0.format(materialSavings + wasteSavings);
-    $('stackSavings').textContent = money0.format(stackSavings);
-    $('revUpside').textContent = includeRevenue ? money0.format(revUpside) : money0.format(0);
-
-    $('roiPct').textContent = (subscription > 0 ? (Math.round(roiPct) + "%") : "—");
-    $('payback').textContent = (grossSavings > 0 ? (oneDec(paybackMonths) + " months") : "—");
-  }
-
-  update();
+  updateCurrencySymbols();
 })();
+
+// ───── HELPERS ─────
+function parseCurrencyInput(val) {
+  if (!val) return 0;
+  const cleaned = val.replace(/[^0-9.]/g, '');
+  return parseFloat(cleaned) || 0;
+}
+
+function parsePercent(val) {
+  if (!val) return 0;
+  let n = parseFloat(val.replace(/[^0-9.]/g, ''));
+  if (isNaN(n)) return 0;
+  return Math.min(Math.max(n, 0), 100);
+}
+
+function formatCurrency(amount) {
+  const sym = CURRENCY_SYMBOLS[currency];
+  const abs = Math.abs(amount);
+  let formatted;
+  if (abs >= 1000000) {
+    formatted = (abs / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  } else if (abs >= 1000) {
+    formatted = Math.round(abs).toLocaleString('en-US');
+  } else {
+    formatted = Math.round(abs).toString();
+  }
+  return (amount < 0 ? '-' : '') + sym + formatted;
+}
+
+function formatNumber(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function updateCurrencySymbols() {
+  const sym = CURRENCY_SYMBOLS[currency];
+  document.getElementById('prefixRevenue').textContent = sym;
+  document.getElementById('prefixLabor').textContent = sym;
+  document.getElementById('prefixInventory').textContent = sym;
+  document.getElementById('prefixStack').textContent = sym;
+}
+
+// ───── EVENT HANDLERS ─────
+function handleInput(el) {
+  fireAnalytics('input_change');
+  calculate();
+}
+
+function onCurrencyChange() {
+  currency = document.getElementById('currencySelect').value;
+  updateCurrencySymbols();
+  fireAnalytics('currency_change');
+  calculate();
+}
+
+function onEditionChange() {
+  edition = document.getElementById('editionSelect').value;
+  fireAnalytics('edition_change');
+  calculate();
+}
+
+function onSliderChange() {
+  sliderPos = parseInt(document.getElementById('credibilitySlider').value);
+  document.getElementById('sliderBadge').textContent = SLIDER_LEVELS[sliderPos];
+  document.getElementById('sliderDescription').textContent = SLIDER_DESCRIPTIONS[sliderPos];
+  fireAnalytics('slider_change');
+  calculate();
+}
+
+function toggleAdvanced() {
+  const btn = document.getElementById('advancedToggle');
+  const section = document.getElementById('advancedSection');
+  btn.classList.toggle('open');
+  section.classList.toggle('show');
+  if (section.classList.contains('show')) fireAnalytics('advanced_expand');
+}
+
+function fireAnalytics(eventName) {
+  // Lightweight analytics hook — integrate with your analytics platform
+  if (window.dataLayer) {
+    window.dataLayer.push({ event: 'roi_calculator', action: eventName });
+  }
+}
+
+// ───── CALCULATION ─────
+function calculate() {
+  const revenue = parseCurrencyInput(document.getElementById('inputRevenue').value);
+  const materialPct = parsePercent(document.getElementById('inputMaterialPct').value) / 100;
+  const shippingPct = parsePercent(document.getElementById('inputShippingPct').value) / 100;
+  const laborCost = parseCurrencyInput(document.getElementById('inputLabor').value);
+  const inventoryValue = parseCurrencyInput(document.getElementById('inputInventory').value);
+  const stackSpend = parseCurrencyInput(document.getElementById('inputStack').value);
+  const stackOn = document.getElementById('toggleStack').checked;
+  const growthOn = document.getElementById('toggleGrowth').checked;
+
+  if (revenue === 0) {
+    document.getElementById('resultsContent').innerHTML = '<div class="results-placeholder">Enter your annual revenue to see projected savings.</div>';
+    document.getElementById('assumptionNote').style.display = 'none';
+    return;
+  }
+
+  const s = sliderPos;
+  const subscriptionCost = EDITIONS[edition][currency];
+
+  // Derived baselines
+  const annualMaterial = revenue * materialPct;
+  const annualShipping = revenue * shippingPct;
+  const carryingCostRate = 0.20;
+
+  // Pillar savings
+  const laborSavings = laborCost * RATES.labor[s];
+  const inventoryCarrySavings = inventoryValue * RATES.inventory[s] * carryingCostRate;
+  const inventoryCashFreed = inventoryValue * RATES.inventory[s];
+  const shippingSavings = annualShipping * RATES.shipping[s];
+  const materialSavings = annualMaterial * RATES.material[s];
+  const revenueSavings = growthOn ? revenue * RATES.revenue[s] : 0;
+  const stackSavings = stackOn ? stackSpend * RATES.stack[s] : 0;
+
+  // Approximate hours freed (assuming avg €/$/£30/hr)
+  const hourlyRate = 30;
+  const hoursSaved = Math.round(laborSavings / hourlyRate);
+
+  // Totals
+  const grossSavings = laborSavings + inventoryCarrySavings + shippingSavings + materialSavings + revenueSavings + stackSavings;
+  const netSavings = grossSavings - subscriptionCost;
+  const roiPct = subscriptionCost > 0 ? ((netSavings / subscriptionCost) * 100) : 0;
+
+  // Build results HTML
+  const isNeg = netSavings < 0;
+  const pp = PROOF_POINTS;
+
+  let breakdownItems = '';
+
+  if (laborSavings > 0) {
+    breakdownItems += buildBreakdownItem('Labor savings', `~${formatNumber(hoursSaved)} hours freed per year`, formatCurrency(laborSavings), pp.labor[s]);
+  }
+  if (inventoryCarrySavings > 0) {
+    breakdownItems += buildBreakdownItem('Inventory savings', `${formatCurrency(inventoryCashFreed)} cash freed + carrying cost reduction`, formatCurrency(inventoryCarrySavings), pp.inventory[s]);
+  }
+  if (shippingSavings > 0) {
+    breakdownItems += buildBreakdownItem('Shipping savings', '', formatCurrency(shippingSavings), pp.shipping[s]);
+  }
+  if (materialSavings > 0) {
+    breakdownItems += buildBreakdownItem('Material savings', '', formatCurrency(materialSavings), pp.material[s]);
+  }
+  if (revenueSavings > 0) {
+    breakdownItems += buildBreakdownItem('Revenue upside', 'Growth headroom from automation', formatCurrency(revenueSavings), pp.revenue[s]);
+  }
+  if (stackSavings > 0) {
+    breakdownItems += buildBreakdownItem('Tech stack consolidation', '', formatCurrency(stackSavings), pp.stack[s]);
+  }
+
+  document.getElementById('resultsContent').innerHTML = `
+    <div class="results-hero">
+      <div class="eyebrow">Projected annual savings</div>
+      <div class="big-number">${formatCurrency(grossSavings)}</div>
+      <div class="results-subtitle">Gross annual savings with GelatoConnect Programmatic</div>
+    </div>
+    <div class="results-tiles" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="tile">
+        <div class="tile-label">Net annual savings</div>
+        <div class="tile-value ${isNeg ? 'negative' : ''}">${formatCurrency(netSavings)}</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">ROI</div>
+        <div class="tile-value ${isNeg ? 'negative' : ''}">${Math.round(roiPct)}%</div>
+      </div>
+    </div>
+    <button class="breakdown-toggle" onclick="toggleBreakdown(this)">
+      See how your savings break down <span class="chevron">▼</span>
+    </button>
+    <div class="breakdown-panel" id="breakdownPanel">
+      ${breakdownItems}
+    </div>
+    <div class="cta-section">
+      <button class="cta-btn" onclick="onCtaClick()">
+        Book a personalized ROI discussion <span class="arrow">→</span>
+      </button>
+    </div>
+  `;
+
+  document.getElementById('assumptionNote').style.display = 'block';
+  document.getElementById('assumptionLevel').textContent = SLIDER_LEVELS[sliderPos];
+}
+
+function buildBreakdownItem(label, detail, value, proof) {
+  const proofLabel = proof ? `${proof.company} - ${proof.name}, ${proof.title} - view proof` : '';
+  const proofHtml = proof
+    ? (proof.link
+      ? `<a class="bi-proof" href="${proof.link}" target="_blank" onmouseenter="showProof(event, '${escapeAttr(proof.quote)}', '${escapeAttr(proof.customer)}')" onmouseleave="hideProof()">${proofLabel}</a>`
+      : `<span class="bi-proof" onmouseenter="showProof(event, '${escapeAttr(proof.quote)}', '${escapeAttr(proof.customer)}')" onmouseleave="hideProof()">${proofLabel}</span>`)
+    : '';
+  return `
+    <div class="breakdown-item">
+      <div class="bi-left">
+        <div class="bi-label">${label}</div>
+        ${detail ? `<div class="bi-detail">${detail}</div>` : ''}
+        ${proofHtml}
+      </div>
+      <div class="bi-value">${value}</div>
+    </div>
+  `;
+}
+
+function escapeAttr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function toggleBreakdown(btn) {
+  btn.classList.toggle('open');
+  const panel = document.getElementById('breakdownPanel');
+  panel.classList.toggle('show');
+}
+
+function showProof(e, quote, customer) {
+  const tip = document.getElementById('proofTooltip');
+  document.getElementById('ptQuote').textContent = quote;
+  document.getElementById('ptCustomer').textContent = customer;
+  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - 340) + 'px';
+  tip.style.top = (e.clientY - 80) + 'px';
+  tip.classList.add('visible');
+}
+
+function hideProof() {
+  document.getElementById('proofTooltip').classList.remove('visible');
+}
+
+function onCtaClick() {
+  fireAnalytics('cta_click');
+  // Replace with your booking link
+  window.open('https://www.gelatoconnect.com/book-demo', '_blank');
+}
+
+// Initial render
+calculate();
 </script>
+
 </body>
 </html>

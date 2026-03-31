@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GelatoConnect Programmatic — ROI Calculator</title>
+<title>GelatoConnect — Calculate your ROI</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -281,7 +281,7 @@
     width: 100%;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(90deg, var(--sky), var(--sunbeam), var(--rise), var(--raspberry));
+    background: linear-gradient(90deg, var(--sky), var(--sunbeam));
     outline: none;
     cursor: pointer;
   }
@@ -656,9 +656,9 @@
 <div class="calculator-wrapper">
   <!-- Header -->
   <div class="calc-header">
-    <div class="logo-badge"><span>GelatoConnect</span> Programmatic</div>
-    <h1>ROI Calculator</h1>
-    <p>Model the financial impact of GelatoConnect Programmatic on your print business. Answer a few quick questions to see your projected savings.</p>
+    <div class="logo-badge"><span>GelatoConnect</span></div>
+    <h1>Calculate your ROI</h1>
+    <p>Model the financial impact of GelatoConnect on your print business. Answer a few quick questions to see your projected savings.</p>
   </div>
 
   <!-- Top controls -->
@@ -740,18 +740,16 @@
     <div class="slider-section" style="animation-delay:0.15s">
       <div class="slider-header">
         <div class="card-title">Assumption level</div>
-        <div class="slider-value-badge" id="sliderBadge">Conservative</div>
+        <div class="slider-value-badge" id="sliderBadge">Moderate</div>
       </div>
       <div class="slider-track-container">
         <div class="slider-labels">
-          <span>Conservative</span>
           <span>Moderate</span>
-          <span>Optimistic</span>
           <span>Best Case</span>
         </div>
-        <input type="range" id="credibilitySlider" min="0" max="3" step="1" value="0" oninput="onSliderChange()">
+        <input type="range" id="credibilitySlider" min="0" max="1" step="1" value="0" oninput="onSliderChange()">
       </div>
-      <div class="slider-description" id="sliderDescription">Below-average customer results. Designed to disarm skeptics — still positive ROI for most PSPs.</div>
+      <div class="slider-description" id="sliderDescription">Average results across the GelatoConnect customer base.</div>
     </div>
 
     <!-- Advanced toggle -->
@@ -800,7 +798,7 @@
 
     <!-- Assumption note -->
     <div class="assumption-note" id="assumptionNote" style="display:none">
-      Calculated using <strong id="assumptionLevel">Conservative</strong> assumptions. Based on documented GelatoConnect customer outcomes.
+      Calculated using <strong id="assumptionLevel">Moderate</strong> assumptions. Based on documented GelatoConnect customer outcomes.
     </div>
 
   </div>
@@ -821,57 +819,43 @@ const EDITIONS = {
 
 const CURRENCY_SYMBOLS = { EUR: '€', USD: '$', GBP: '£' };
 
-const SLIDER_LEVELS = ['Conservative', 'Moderate', 'Optimistic', 'Best Case'];
+const SLIDER_LEVELS = ['Moderate', 'Best Case'];
 const SLIDER_DESCRIPTIONS = [
-  'Below-average customer results. Designed to disarm skeptics — still positive ROI for most PSPs.',
   'Average results across the GelatoConnect customer base.',
-  'Upper-range customer results. Represents strong adoption outcomes.',
   'Top performer proof points. Each shown with a customer story for credibility.'
 ];
 
 const RATES = {
-  labor:     [0.05, 0.20, 0.35, 0.50],
-  inventory: [0.05, 0.20, 0.30, 0.40],
-  shipping:  [0.05, 0.20, 0.35, 0.50],
-  material:  [0.05, 0.10, 0.20, 0.30],
-  revenue:   [0.01, 0.02, 0.05, 0.10],
-  stack:     [0.25, 0.75, 0.90, 1.00]
+  labor:     [0.20, 0.50],
+  inventory: [0.20, 0.40],
+  shipping:  [0.20, 0.50],
+  material:  [0.10, 0.30],
+  revenue:   [0.02, 0.10],
+  stack:     [0.75, 1.00]
 };
 
 const PROOF_POINTS = {
   labor: [
-    { quote: '"We can reduce staffing by at least 50% for this activity in the back end."', company: 'Inkee', name: 'Vincenzo Cirimele', title: 'CEO', customer: 'Vincenzo Cirimele, CEO, Inkee (Italy)' },
     { quote: '"It could take a day to do a full stock take. Now it\'s just a rolling process — freed up a person a full day\'s work every week."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
-    { quote: '"We can reduce staffing by at least 50% and increase our reply rate to clients by at least 100%."', company: 'Inkee', name: 'Vincenzo Cirimele', title: 'CEO', customer: 'Vincenzo Cirimele, CEO, Inkee (Italy)' },
     { quote: 'Staff reduced from 17 to 3 people. Listing creation dropped from 1–2 hours to 5–10 minutes.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' }
   ],
   shipping: [
-    { quote: 'Saves 5–10% on shipping in Canada and approximately 5% in the US.', company: 'T-Shirt Gang', name: 'Gus Koniaris', title: 'Partner', customer: 'Gus Koniaris, Partner, T-Shirt Gang (Canada)' },
     { quote: '"Savings for average ground parcels are easily 40% cheaper than carrier accounts built over 25 years."', company: 'Xpress', name: 'Joe Wright', title: 'Director of Operations', customer: 'Joe Wright, Director of Operations, Xpress (USA)' },
-    { quote: '"With GelatoConnect Logistics, we actually now pay 50% of what we did before."', company: 'Ink n Art', name: 'Jesper Hammarstrand', title: 'CEO', customer: 'Jesper Hammarstrand, CEO, Ink n Art (Sweden)' },
     { quote: '"With GelatoConnect Logistics, we actually now pay 50% of what we did before."', company: 'Ink n Art', name: 'Jesper Hammarstrand', title: 'CEO', customer: 'Jesper Hammarstrand, CEO, Ink n Art (Sweden)' }
   ],
   material: [
-    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
-    { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
     { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' },
     { quote: '"Canvas bars are 60–70% cheaper than what we get in Ireland."', company: 'DC Print', name: 'Stephen', title: 'Owner', customer: 'Stephen, Owner, DC Print (Ireland)' }
   ],
   inventory: [
     { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
-    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
-    { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' },
     { quote: 'Saved 20% in cash holdings through better inventory visibility.', company: 'ESP Colour', name: 'Simon Smogur', title: 'CEO', customer: 'Simon Smogur, CEO, ESP Colour (UK)', link: 'https://www.gelatoconnect.com/case-studies/esp-colour' }
   ],
   revenue: [
     { quote: '"Started with one DTG printer… Within two weeks, ordered a second."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' },
-    { quote: '"Started with one DTG printer… Within two weeks, ordered a second."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' },
-    { quote: '"Shipping a hundred a day, now to a thousand a day, with ease." Onboarded nearly $1M in new business.', company: 'Xpress', name: 'Joe Wright', title: 'Director of Operations', customer: 'Joe Wright, Director of Operations, Xpress (USA)' },
     { quote: '"We produced 20,000 orders in the first month."', company: 'WeMust', name: 'Amit Kumar', title: 'CEO', customer: 'Amit Kumar, CEO, WeMust (Canada)' }
   ],
   stack: [
-    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
-    { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
     { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' },
     { quote: '"Store Link has bought back my time… We\'re mind-blown." Saved $250,000+ in potential dev costs.', company: 'Imperial Custom Apparel', name: 'JC', title: 'Co-Founder', customer: 'JC, Co-Founder, Imperial Custom Apparel (USA)' }
   ]
@@ -1050,7 +1034,7 @@ function calculate() {
     <div class="results-hero">
       <div class="eyebrow">Projected annual savings</div>
       <div class="big-number">${formatCurrency(grossSavings)}</div>
-      <div class="results-subtitle">Gross annual savings with GelatoConnect Programmatic</div>
+      <div class="results-subtitle">Gross annual savings with GelatoConnect</div>
     </div>
     <div class="results-tiles" style="grid-template-columns: repeat(2, 1fr);">
       <div class="tile">
